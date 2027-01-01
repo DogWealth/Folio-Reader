@@ -1,6 +1,6 @@
 # 知页 Folio 3.0
 
-双击 **知页 Folio.exe**。如果移动程序，请同时带上同级的 `Folio` 文件夹。电脑需要 Windows x64、.NET Framework 和 Microsoft Edge WebView2。
+Windows 上双击 **知页 Folio.exe**（移动程序时请带上同级 `Folio` 文件夹，需要 Windows x64、.NET Framework 和 Microsoft Edge WebView2）。macOS 上打开 **知页 Folio.app**（需要 macOS 14 及以上版本）。
 
 ## 从阅读到知识库
 
@@ -25,7 +25,7 @@
 
 ## 知识库数据与 AI
 
-笔记保存在 `%LOCALAPPDATA%\ZhiyeFolio\knowledge.sqlite3`，不需要单独安装数据库。要备份知识库，请先关闭所有知页窗口，再复制该文件。单条笔记右上角可导出 Markdown，包含笔记、个人理解、原文出处与相关对话。导出文件不含高亮坐标，不能替代完整数据库备份。移除的笔记可从「回收站」恢复。旧版的对话和摘录不会批量自动入库。
+笔记保存在 `%LOCALAPPDATA%\ZhiyeFolio\knowledge.sqlite3`（Windows）或 `~/Library/Application Support/ZhiyeFolio/knowledge.sqlite3`（macOS），不需要单独安装数据库。要备份知识库，请先关闭所有知页窗口，再复制该文件。单条笔记右上角可导出 Markdown，包含笔记、个人理解、原文出处与相关对话。导出文件不含高亮坐标，不能替代完整数据库备份。移除的笔记可从「回收站」恢复。旧版的对话和摘录不会批量自动入库。
 
 「AI 笔记」「AI 总结本页」「整理对话」「AI 整理」和疑问追问使用当前助读模型，可能消耗额度。根据入口不同，会发送所选原文、当前页文字、笔记标题和正文、相关对话或追问。追问使用最近的讨论和部分引用原文。超长内容可分段整理。「我的理解」单独保存，整理与追问不会读取这个字段，AI 草稿也不会改写它。已有正文需要主动采用新草稿才会替换。知识库保存在本机，不加密、不自动同步。
 
@@ -55,22 +55,24 @@
 
 ## 本地记录
 
-阅读、搜索和术语匹配在本地完成。点击「摘录」保存选文，点击书架中的摘录可以返回原页。进度、设置、书签和最近对话保存在 `%LOCALAPPDATA%\ZhiyeFolio`。两套 API 密钥分别通过 Windows 当前用户凭据加密保存。更改接口地址后需重新填写密钥。普通阅读数据未单独加密。
+阅读、搜索和术语匹配在本地完成。点击「摘录」保存选文，点击书架中的摘录可以返回原页。进度、设置、书签和最近对话保存在 `%LOCALAPPDATA%\ZhiyeFolio`（Windows）或 `~/Library/Application Support/ZhiyeFolio` 及 WebKit 应用存储（macOS）。两套 API 密钥分别通过 Windows 当前用户凭据或 macOS 钥匙串加密保存。更改接口地址后需重新填写密钥。普通阅读数据未单独加密。
 
 请遵守文档的使用许可。如果不希望选文或问题发往外部服务，关闭自动翻译，避免调用在线翻译和云端 AI，或配置本机模型。
 
 ## 快捷键
 
-| 操作 | 快捷键 |
+| 操作 | 快捷键（macOS 可用 ⌘ 代替 Ctrl） |
 | --- | --- |
+| 打开 PDF（macOS） | ⌘ + O |
 | 搜索书架或当前文档 | Ctrl + F 或 Ctrl + K |
 | 添加或取消书签 | Ctrl + D |
 | 上一页、下一页 | ← / → 或 Page Up / Page Down |
 | 首页、末页 | Home / End |
 | 放大、缩小 | Ctrl + 滚轮 或 Ctrl + 加减号 |
 | 发送问题、输入换行 | Enter、Shift + Enter |
+| 保存笔记编辑器 | Ctrl + Enter |
 | 收起弹窗或侧栏 | Esc |
 
 ## 源码
 
-仓库根目录包含 C# 桌面宿主、阅读界面、本地词表、知识库、图标和构建脚本。首次构建时，在安装 Node.js 22、npm 和 .NET Framework 的 Windows x64 上进入仓库根目录，用 PowerShell 执行 `.\prepare.ps1`。脚本按锁文件安装依赖并校验 WebView2 SDK，生成独立的 `dist` 目录。修改前端后可用 `.\build.ps1 -Quick` 更新该目录。
+仓库包含 Windows C# 与 macOS Swift 桌面宿主、共享阅读界面、本地词表、知识库、图标和构建脚本。Windows 首次构建执行 `.\prepare.ps1`（前端热更新可用 `.\build.ps1 -Quick`）；macOS 首次构建执行 `./prepare.sh`（前端热更新可用 `./build.sh --quick`），生成独立的 `dist/知页 Folio.app`。

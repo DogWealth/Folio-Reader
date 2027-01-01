@@ -5,7 +5,7 @@
 }
 
 :root {
-  --ui: Inter, 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --ui: Inter, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
   font: 14px var(--ui);
   color: var(--ink);
   background: var(--surface);
