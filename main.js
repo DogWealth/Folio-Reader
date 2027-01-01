@@ -76,6 +76,10 @@ function on(id, fn) {
 let serial = 0,
   channels = new Map(),
   toastTimer
+const isMac = /Mac/i.test(navigator.platform || navigator.userAgent)
+const mod = (e) => (isMac ? e.metaKey || e.ctrlKey : e.ctrlKey)
+const modKey = isMac ? '⌘' : 'Ctrl'
+let bookBase = 'https://books.folio.localhost/'
 function host(op, data = {}) {
   const id = 'req' + ++serial
   const result = new Promise((resolve, reject) => {
@@ -85,7 +89,16 @@ function host(op, data = {}) {
   result.id = id
   return result
 }
-window.chrome.webview.addEventListener('message', ({ data: { id, error, value } }) => {
+window.chrome.webview.addEventListener('message', ({ data }) => {
+  const { id, error, value, event, library } = data || {}
+  if (event === 'open' && library) {
+    loadBooks(library)
+    return
+  }
+  if (event === 'pick') {
+    pick()
+    return
+  }
   const channel = channels.get(id)
   if (channel) (error ? channel.reject : channel.resolve)(error ? new Error(error) : value)
   channels.delete(id)
@@ -221,7 +234,7 @@ function shelf() {
  ${btn('appearance', Sun, '外观与亮度')} ${btn('topPrefs', Settings, '设置')}<button class="primary" id="open">${icon(Plus, 16)}打开 PDF</button></header>
  ${notes.space()}<div class="scrollDesk"><div class="wrap">
  <div class="heading"><h1 id="title"></h1><div id="resume"></div></div>
- <div class="shelfTools"><label class="filter">${icon(Search, 16)}<input id="query" placeholder="搜索文档" value="${esc(query)}"><kbd>Ctrl K</kbd></label><div class="spacer"></div>
+ <div class="shelfTools"><label class="filter">${icon(Search, 16)}<input id="query" placeholder="搜索文档" value="${esc(query)}"><kbd>${modKey} K</kbd></label><div class="spacer"></div>
  <label class="sort">${icon(ArrowDownWideNarrow, 16)}<select id="sort">${['默认排序', '最近阅读', '书名排序'].map((k) => '<option ' + (sort === k ? 'selected' : '') + '>' + k + '</option>').join('')}</select>${icon(ChevronDown, 13)}</label>
  <div class="views">${btn('list', List, '列表视图')}${btn('grid', LayoutGrid, '网格视图')}</div></div>
  <div id="content"></div></div></div></div></div>`
@@ -802,7 +815,7 @@ async function openBook(b, page) {
  <header class="tools">
  <div class="left">${btn('back', ChevronLeft, '返回书架')}<i></i>${btn('nav', PanelLeft, '目录、搜索和书签')}<b title="${esc(b.name)}">${esc(b.title)}</b></div>
  <div class="controls">${btn('prev', ChevronLeft, '上一页')}<input id="page" inputmode="numeric" aria-label="跳页" value="${r.page}"><span id="total">/ –</span>${btn('next', ChevronRight, '下一页')}<i></i>${btn('less', Minus, '缩小')}<button id="zoom" title="适合宽度">100%</button>${btn('more', Plus, '放大')}${btn('fit', Maximize, '适合宽度 / 整页')}</div>
- <div class="right">${btn('find', Search, '全文搜索  Ctrl F')}${btn('mark', Bookmark, '添加或移除书签  Ctrl D')}
+ <div class="right">${btn('find', Search, '全文搜索  ' + modKey + ' F')}${btn('mark', Bookmark, '添加或移除书签  ' + modKey + ' D')}
  <i></i><button id="auto" class="${prefs.auto ? 'enabled' : ''}" title="自动翻译选中文字">${icon(Languages)}<span>自动翻译</span><u></u></button>
  <button class="primary" id="ai">${icon(Sparkles, 16)} AI 助读</button>${btn('appearance', Sun, '外观与亮度')}${btn('rprefs', Settings, '翻译与助读设置')}</div>
  </header>
@@ -924,7 +937,7 @@ async function openBook(b, page) {
   }
   try {
     r.loader = pdf.getDocument({
-      url: 'https://books.folio.localhost/' + b.id,
+      url: bookBase + b.id,
       standardFontDataUrl: '/standard_fonts/',
       cMapUrl: '/cmaps/',
       cMapPacked: true,
@@ -1664,7 +1677,7 @@ window.addEventListener('keydown', (e) => {
   }
   const k = e.key.toLowerCase(),
     typing = e.target.matches('input,textarea,select')
-  if (e.ctrlKey && ['k', 'f'].includes(k)) {
+  if (mod(e) && ['k', 'f'].includes(k)) {
     e.preventDefault()
     reader ? panel('search') : $(knowledgeShowing() ? '#kbFind' : '#query').focus()
     return
@@ -1676,11 +1689,11 @@ window.addEventListener('keydown', (e) => {
     else if (!$('.reader').classList.contains('noChat')) showChat(false)
     else toggleNav(false)
   }
-  if (e.ctrlKey && k === 'd') {
+  if (mod(e) && k === 'd') {
     e.preventDefault()
     $('#mark').click()
   }
-  if (e.ctrlKey && ['=', '-', '+'].includes(k)) {
+  if (mod(e) && ['=', '-', '+'].includes(k)) {
     e.preventDefault()
     scale(k === '-' ? -1 : 1)
   }
@@ -1698,6 +1711,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('pagehide', persist)
 host('init')
   .then((v) => {
+    if (v.bookBase) bookBase = v.bookBase
     keys = { chat: v.hasKey, translation: v.translationKey }
     localModels = v.models
     applyLook()

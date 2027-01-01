@@ -694,7 +694,8 @@ export function createNotebook({
       }
     }
     field('noteForm').onkeydown = (e) => {
-      if (e.ctrlKey && e.key === 'Enter') {
+      const mac = /Mac/i.test(navigator.platform || navigator.userAgent)
+      if ((mac ? e.metaKey || e.ctrlKey : e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault()
         field('saveNote').click()
       }
